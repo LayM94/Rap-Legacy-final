@@ -1,0 +1,427 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Rap Legacy</title>
+
+<style>
+body{
+  margin:0;
+  background:#0e111a;
+  font-family:Arial, sans-serif;
+  color:white;
+}
+header{
+  padding:15px;
+  text-align:center;
+  font-size:22px;
+  font-weight:bold;
+}
+nav{
+  display:flex;
+  justify-content:space-around;
+  background:#151a2b;
+  padding:10px 0;
+}
+nav button{
+  background:none;
+  border:none;
+  color:white;
+  font-size:14px;
+}
+.section{
+  display:none;
+  padding:15px;
+}
+.section.active{display:block}
+
+.card{
+  background:#1b2035;
+  border-radius:18px;
+  padding:15px;
+  margin-bottom:12px;
+}
+
+.btn{
+  width:100%;
+  padding:14px;
+  margin-top:10px;
+  border:none;
+  border-radius:16px;
+  font-weight:bold;
+  font-size:15px;
+}
+
+.green{background:#2ecc71}
+.blue{background:#3498db}
+.purple{background:#7a3cff}
+.yellow{background:#f1c40f;color:black}
+.red{background:#e74c3c}
+
+.progress{
+  height:12px;
+  background:#333;
+  border-radius:10px;
+  overflow:hidden;
+}
+.progress div{
+  height:100%;
+  background:#ff5c5c;
+}
+
+.character{
+  text-align:center;
+}
+.character img{
+  width:140px;
+  border-radius:50%;
+}
+
+small{opacity:0.7}
+</style>
+</head>
+
+<body>
+
+<header>🎤 RAP LEGACY</header>
+
+<nav>
+  <button onclick="openTab('home')">Accueil</button>
+  <button onclick="openTab('music')">Musique</button>
+  <button onclick="openTab('actions')">Actions</button>
+  <button onclick="openTab('shop')">Boutique</button>
+  <button onclick="openTab('apps')">Apps</button>
+</nav>
+
+<!-- ================= ACCUEIL ================= -->
+<div id="home" class="section active">
+  <div class="card">
+    📅 Semaine : <b id="week">1</b><br>
+    🔥 Popularité : <span id="pop">50</span><br>
+    🌍 Image publique : <span id="image">60</span><br>
+    💰 Argent : <span id="money">50 000</span> €<br>
+    ❤️ Relation : <span id="relation">Célibataire</span><br>
+    🏆 Grammy : <span id="grammy">—</span>
+  </div>
+
+  <div class="card">
+    <b>Buzz</b>
+    <div class="progress"><div id="buzzBar" style="width:40%"></div></div>
+  </div>
+
+  <div class="character">
+    <img id="avatar" src="https://i.imgur.com/9Xn4F0T.png">
+    <div>👤 <span id="playerName">LayM94</span></div>
+    <small id="style">Style : Basique</small>
+  </div>
+
+  <button class="btn yellow" onclick="nextWeek()">⏭ NEXT WEEK</button>
+</div>
+
+<!-- ================= MUSIQUE ================= -->
+<div id="music" class="section">
+  <div class="card">
+    <b>Créer de la musique</b>
+    <button class="btn green" onclick="releaseSingle()">🎵 Sortir un single</button>
+    <button class="btn blue" onclick="releaseProject()">💿 Ajouter à un projet</button>
+  </div>
+
+  <div class="card">
+    <b>Mes sorties</b>
+    <div id="musicList"><small>Aucune sortie</small></div>
+  </div>
+</div>
+
+<!-- ================= ACTIONS ================= -->
+<div id="actions" class="section">
+  <div class="card">
+    <button class="btn purple" onclick="doPromo()">📢 Promotion</button>
+    <button class="btn green" onclick="doCollab()">🤝 Collab (feat)</button>
+    <button class="btn red" onclick="doScandal()">🧨 Scandale</button>
+  </div>
+</div>
+
+<!-- ================= BOUTIQUE ================= -->
+<div id="shop" class="section">
+  <div class="card">
+    <b>Sneakers 👟</b>
+    <button class="btn blue" onclick="buy('sneakers')">Acheter des sneakers (+Image)</button>
+  </div>
+  <div class="card">
+    <b>Vêtements 👕</b>
+    <button class="btn green" onclick="buy('clothes')">Tenue stylée (+Pop)</button>
+  </div>
+  <div class="card">
+    <b>Tatouages 🖋️</b>
+    <button class="btn purple" onclick="buy('tattoo')">Tatouage (+Buzz)</button>
+  </div>
+</div>
+
+<!-- ================= APPS ================= -->
+<div id="apps" class="section">
+  <div class="card">
+    <b>Spotify</b><br>
+    🎧 Streams : <span id="streams">0</span>
+  </div>
+  <div class="card">
+    <b>Réseaux sociaux</b><br>
+    📱 Followers : <span id="followers">1 000</span>
+  </div>
+</div>
+
+<script>
+/* ===== ÉTAT DU JEU ===== */
+let game = JSON.parse(localStorage.getItem("rapLegacy")) || {
+  week:1,
+  pop:50,
+  image:60,
+  money:50000,
+  buzz:40,
+  streams:0,
+  followers:1000,
+  relation:"Célibataire",
+  grammy:false,
+  style:"Basique",
+  music:[]
+};
+
+/* ===== NAVIGATION ===== */
+function openTab(id){
+  document.querySelectorAll('.section').forEach(s=>s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+}
+
+/* ===== SAUVEGARDE ===== */
+function save(){
+  localStorage.setItem("rapLegacy", JSON.stringify(game));
+}
+
+/* ===== UI ===== */
+function update(){
+  week.innerText=game.week;
+  pop.innerText=game.pop;
+  image.innerText=game.image;
+  money.innerText=game.money.toLocaleString();
+  streams.innerText=game.streams.toLocaleString();
+  followers.innerText=game.followers.toLocaleString();
+  relation.innerText=game.relation;
+  style.innerText="Style : "+game.style;
+  buzzBar.style.width=Math.min(100,game.buzz)+"%";
+  renderMusic();
+  save();
+}
+
+update();
+/* ===== MUSIQUE ===== */
+function releaseSingle(){
+  const title = prompt("Nom du single ?");
+  if(!title) return;
+
+  const streams = Math.floor(Math.random()*50000)+10000;
+  game.streams += streams;
+  game.pop += 2;
+  game.buzz += 5;
+
+  game.music.push({
+    type:"Single",
+    title:title,
+    streams:streams
+  });
+
+  alert(`🎵 Single sorti : ${title}\n+${streams.toLocaleString()} streams`);
+  update();
+}
+
+function releaseProject(){
+  if(game.music.length < 2){
+    alert("❌ Il te faut au moins 2 singles");
+    return;
+  }
+
+  const title = prompt("Nom du projet ?");
+  if(!title) return;
+
+  const streams = Math.floor(Math.random()*300000)+100000;
+  game.streams += streams;
+  game.pop += 10;
+  game.image += 5;
+  game.buzz += 15;
+
+  game.music.push({
+    type:"Projet",
+    title:title,
+    streams:streams
+  });
+
+  alert(`💿 Projet "${title}" sorti !`);
+  update();
+}
+
+function renderMusic(){
+  if(game.music.length===0){
+    musicList.innerHTML="<small>Aucune sortie</small>";
+    return;
+  }
+
+  musicList.innerHTML="";
+  game.music.forEach(m=>{
+    musicList.innerHTML+=`
+      <div>🎶 <b>${m.title}</b> (${m.type})<br>
+      <small>${m.streams.toLocaleString()} streams</small></div><hr>
+    `;
+  });
+}
+
+/* ===== COLLAB ===== */
+function doCollab(){
+  const boost = Math.floor(Math.random()*80000)+20000;
+  game.streams += boost;
+  game.pop += 5;
+  game.followers += 300;
+  game.buzz += 10;
+
+  alert(`🤝 Collab réussie\n+${boost.toLocaleString()} streams`);
+  update();
+/* ===== ACTIONS ===== */
+function doPromo(){
+  game.buzz += 10;
+  game.followers += 500;
+  game.money -= 2000;
+  alert("📢 Promo lancée");
+  update();
+}
+
+function doScandal(){
+  const bad = Math.random()>0.5;
+  if(bad){
+    game.image -= 15;
+    game.pop -= 5;
+    alert("🧨 Scandale négatif !");
+  }else{
+    game.buzz += 20;
+    game.pop += 5;
+    alert("🧨 Scandale contrôlé, buzz max");
+  }
+  update();
+}
+
+/* ===== BOUTIQUE ===== */
+function buy(item){
+  if(item==="sneakers"){
+    game.money-=5000;
+    game.image+=5;
+    game.style="Sneakers rares";
+  }
+  if(item==="clothes"){
+    game.money-=3000;
+    game.pop+=5;
+    game.style="Tenue stylée";
+  }
+  if(item==="tattoo"){
+    game.money-=2000;
+    game.buzz+=10;
+    game.style="Tatoué";
+  }
+  update();
+}
+
+/* ===== TEMPS ===== */
+function nextWeek(){
+  game.week++;
+  game.money += game.followers;
+  game.buzz -= 5;
+  if(game.buzz<0) game.buzz=0;
+
+  // Grammy
+  if(game.streams>1000000 && !game.grammy){
+    game.grammy=true;
+    alert("🏆 TU AS GAGNÉ UN GRAMMY");
+  }
+
+  update();
+}/* ===== IA & MONDE ===== */
+const iaCommentsGood = [
+  "🔥 Il est en train de changer le rap",
+  "💿 Projet très solide",
+  "🎧 En boucle depuis ce matin",
+  "👑 Il mérite sa place",
+  "📈 Clairement en montée"
+];
+
+const iaCommentsBad = [
+  "😴 Toujours la même chose",
+  "📉 Grosse déception",
+  "❌ Pas à la hauteur",
+  "🤡 Trop de buzz pour rien",
+  "🧊 Froid comme un flop"
+];
+
+let lastIAReaction = "Aucune réaction pour l’instant";
+
+/* ===== MODIF MUSIQUE (IA RÉAGIT) ===== */
+function iaReact(success){
+  const list = success ? iaCommentsGood : iaCommentsBad;
+  lastIAReaction = list[Math.floor(Math.random()*list.length)];
+}
+
+/* SURCHARGE releaseSingle */
+const oldReleaseSingle = releaseSingle;
+releaseSingle = function(){
+  oldReleaseSingle();
+  const success = Math.random() > 0.3;
+  iaReact(success);
+};
+
+/* SURCHARGE releaseProject */
+const oldReleaseProject = releaseProject;
+releaseProject = function(){
+  oldReleaseProject();
+  const success = Math.random() > 0.2;
+  iaReact(success);
+};
+
+/* ===== CLASSEMENT MONDIAL ===== */
+function getWorldRank(){
+  if(game.streams > 50_000_000) return "#1 🌍";
+  if(game.streams > 10_000_000) return "#5 🌍";
+  if(game.streams > 1_000_000) return "#25 🌍";
+  if(game.streams > 100_000) return "#120 🌍";
+  return "#350 🌍";
+}
+
+/* ===== SCANDALE IMPACT IA ===== */
+const oldScandal = doScandal;
+doScandal = function(){
+  oldScandal();
+  lastIAReaction = "🧨 Le public est choqué…";
+};
+
+/* ===== UI APPS ===== */
+const oldUpdate = update;
+update = function(){
+  oldUpdate();
+
+  // Ajout classement + IA
+  let apps = document.getElementById("apps");
+  if(apps && !document.getElementById("iaBox")){
+    apps.innerHTML += `
+      <div class="card" id="iaBox">
+        <b>🤖 Réaction du public</b><br>
+        <small id="iaText"></small>
+        <hr>
+        🌍 Classement mondial : <b id="rank"></b>
+      </div>
+    `;
+  }
+
+  const iaText = document.getElementById("iaText");
+  const rank = document.getElementById("rank");
+
+  if(iaText) iaText.innerText = lastIAReaction;
+  if(rank) rank.innerText = getWorldRank();
+};
+</script>
+
+</body>
+</html>
